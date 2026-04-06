@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital India Universal Welfare Oracle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .bg-navy { background-color: #003366; }
+        .text-navy { color: #003366; }
+        .border-navy { border-color: #003366; }
+        .bg-saffron { background-color: #FF9933; }
+        .bg-india-green { background-color: #138808; }
+        
+        .tricolor-stripe {
+            height: 6px;
+            background: linear-gradient(to right, #FF9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%);
+        }
+
+        /* Pulse Animation for Biometric */
+        @keyframes scan-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(19, 136, 8, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(19, 136, 8, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(19, 136, 8, 0); }
+        }
+        .biometric-btn:hover {
+            animation: scan-pulse 1.5s infinite;
+        }
+
+        /* Spinner for loading */
+        .spinner {
+            border: 4px solid rgba(0, 51, 102, 0.1);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border-left-color: #FF9933;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .step-container { display: none; }
+        .step-container.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Document print style */
+        @media print {
+            body { font-size: 12px; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .tricolor-stripe { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .shadow-lg { box-shadow: none !important; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+
+    <!-- Digital India Header -->
+    <header class="bg-navy text-white shadow-md">
+        <div class="tricolor-stripe w-full"></div>
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <!-- State Emblem Placeholder -->
+                <div class="w-12 h-16 bg-white rounded flex items-center justify-center p-1">
+                    <i data-lucide="landmark" class="text-navy w-8 h-8"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-wide">Government of India</h1>
+                    <p class="text-sm text-gray-300">Universal Welfare Oracle</p>
+                </div>
+            </div>
+            <div class="mt-4 md:mt-0 flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-full border border-white/20">
+                <i data-lucide="shield-check" class="w-4 h-4 text-india-green"></i>
+                <span class="text-sm font-medium text-white">Digital India Secure Portal</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 mb-12">
+        <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden border border-gray-200" id="main-card">
+            
+            <!-- Step Indicators -->
+            <div class="bg-gray-50 border-b border-gray-200 p-4 no-print" id="step-indicators">
+                <div class="flex items-center justify-between max-w-2xl mx-auto">
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-bold" id="ind-1">1</div>
+                        <span class="text-xs mt-1 font-medium text-navy">Profile</span>
+                    </div>
+                    <div class="h-1 flex-1 bg-gray-200 mx-2"><div class="h-full bg-navy w-0 transition-all" id="line-1"></div></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold" id="ind-2">2</div>
+                        <span class="text-xs mt-1 font-medium text-gray-500" id="text-2">Situation</span>
+                    </div>
+                    <div class="h-1 flex-1 bg-gray-200 mx-2"><div class="h-full bg-navy w-0 transition-all" id="line-2"></div></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold" id="ind-3">3</div>
+                        <span class="text-xs mt-1 font-medium text-gray-500" id="text-3">Auth</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-6 md:p-8">
+
+                <!-- STEP 1: Socio-Economic Profile -->
+                <div id="step-1" class="step-container active">
+                    <h2 class="text-xl font-bold text-navy mb-6 flex items-center"><i data-lucide="user" class="mr-2"></i> Step 1: Socio-Economic Profile</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Full Name (as per Aadhaar) <span class="text-red-500">*</span></label>
+                            <input type="text" id="fullname" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition" placeholder="e.g. Ramesh Kumar">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">12-Digit Aadhaar Number <span class="text-red-500">*</span></label>
+                            <input type="text" id="aadhaar" required maxlength="12" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition" placeholder="e.g. 123456789012">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Age <span class="text-red-500">*</span></label>
+                            <input type="number" id="age" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition" placeholder="e.g. 35">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Annual Income (₹) <span class="text-red-500">*</span></label>
+                            <input type="number" id="income" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition" placeholder="e.g. 250000">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                            <select id="gender" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition">
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Location (State/District)</label>
+                            <input type="text" id="location" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition" placeholder="e.g. Maharashtra, Pune">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Category <span class="text-red-500">*</span></label>
+                            <select id="category" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none transition">
+                                <option>General</option>
+                                <option>SC</option>
+                                <option>ST</option>
+                                <option>OBC</option>
+                                <option>EWS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="nextStep(2)" class="bg-navy hover:bg-blue-800 text-white font-medium py-2 px-6 rounded-lg transition shadow-md flex items-center">Next <i data-lucide="chevron-right" class="ml-2 w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Situation -->
+                <div id="step-2" class="step-container">
+                    <h2 class="text-xl font-bold text-navy mb-2 flex items-center"><i data-lucide="briefcase" class="mr-2"></i> Step 2: Current Situation</h2>
+                    <p class="text-sm text-gray-500 mb-6">Select all roles and primary needs that apply to your current situation to accurately match schemes.</p>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold text-gray-700 mb-3 border-b pb-2">Roles (Check all that apply)</h3>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Student" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Student</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Small Farmer" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Small Farmer</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Artisan" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Artisan</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Senior Citizen" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Senior Citizen</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Disabled (PwD)" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Disabled (PwD)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Entrepreneur" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Entrepreneur</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Unemployed Youth" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Unemployed Youth</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Street Vendor" class="role-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Street Vendor</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-700 mb-3 border-b pb-2">Primary Needs</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Healthcare" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Healthcare</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Education" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Education</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Housing" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Housing</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Agriculture" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Agriculture</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Business Loan" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Business Loan</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Skill Development" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Skill Development</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50 border border-transparent hover:border-gray-200 transition">
+                                <input type="checkbox" value="Pension" class="need-cb w-4 h-4 text-navy rounded focus:ring-navy">
+                                <span class="text-sm">Pension</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="nextStep(1)" class="text-gray-600 hover:text-navy font-medium py-2 px-4 transition flex items-center"><i data-lucide="chevron-left" class="mr-2 w-4 h-4"></i> Back</button>
+                        <button onclick="nextStep(3)" class="bg-navy hover:bg-blue-800 text-white font-medium py-2 px-6 rounded-lg transition shadow-md flex items-center">Next <i data-lucide="chevron-right" class="ml-2 w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Security & Auth -->
+                <div id="step-3" class="step-container">
+                    <h2 class="text-xl font-bold text-navy mb-2 flex items-center"><i data-lucide="shield" class="mr-2"></i> Step 3: National Authentication</h2>
+                    <p class="text-sm text-gray-500 mb-8">Secure your records using government unified two-step authentication.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+                        <!-- OTP -->
+                        <div class="pt-4 md:pt-0 pr-0 md:pr-8 text-center flex flex-col items-center justify-center">
+                            <i data-lucide="smartphone" class="w-10 h-10 text-gray-400 mb-3"></i>
+                            <h3 class="text-sm font-bold text-gray-700 mb-4">Aadhaar OTP</h3>
+                            <p class="text-xs text-gray-500 mb-4">Enter 4-digit code (Use: 1234)</p>
+                            <div class="flex space-x-2">
+                                <input type="text" maxlength="1" class="otp-input w-12 h-14 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none" id="otp-1">
+                                <input type="text" maxlength="1" class="otp-input w-12 h-14 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none" id="otp-2">
+                                <input type="text" maxlength="1" class="otp-input w-12 h-14 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none" id="otp-3">
+                                <input type="text" maxlength="1" class="otp-input w-12 h-14 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy focus:border-navy outline-none" id="otp-4">
+                            </div>
+                        </div>
+
+                        <!-- Biometric Scan -->
+                        <div class="pt-8 md:pt-0 pl-0 md:pl-8 flex flex-col items-center justify-center">
+                            <h3 class="text-sm font-bold text-gray-700 mb-4">Biometric Verification</h3>
+                            <button id="scanBtn" onclick="toggleScan()" class="biometric-btn relative w-24 h-24 rounded-full bg-gray-50 border-2 border-gray-200 flex items-center justify-center transition focus:outline-none">
+                                <i data-lucide="fingerprint" id="fingerprint-icon" class="w-12 h-12 text-navy transition-colors"></i>
+                            </button>
+                            <p id="scan-text" class="text-xs text-gray-500 mt-4 font-medium">Click to scan fingerprint</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex justify-between">
+                        <button onclick="nextStep(2)" class="text-gray-600 hover:text-navy font-medium py-2 px-4 transition flex items-center"><i data-lucide="chevron-left" class="mr-2 w-4 h-4"></i> Back</button>
+                        <button onclick="processData()" class="bg-india-green hover:bg-green-700 text-white font-medium py-2 px-6 rounded-lg transition shadow-md flex items-center">Verify & Analyze <i data-lucide="check-circle" class="ml-2 w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Loading Screen -->
+                <div id="step-4" class="step-container">
+                    <div class="flex flex-col items-center justify-center py-16">
+                        <div class="spinner mb-6"></div>
+                        <h2 class="text-lg font-bold text-navy mb-2">AI Processing Engine</h2>
+                        <p class="text-sm text-gray-500 max-w-xs text-center" id="loading-text">Cross-referencing National Beneficiary Databases...</p>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Results Screen -->
+                <div id="step-5" class="step-container hidden">
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-navy flex items-center">
+                                <i data-lucide="award" class="mr-2 text-saffron"></i> 
+                                Eligibility Certificate 
+                                <span id="eligibility-badge" class="ml-3 px-3 py-1 text-sm rounded shadow-sm hidden"></span>
+                            </h2>
+                            <p class="text-sm text-gray-500 mt-1">Based on provided demographics and AI validation.</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex space-x-3 no-print">
+                            <button onclick="window.location.reload()" class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Start New</button>
+                            <button onclick="window.print()" class="px-4 py-2 text-sm bg-navy text-white rounded-md hover:bg-blue-800 transition shadow flex items-center"><i data-lucide="printer" class="w-4 h-4 mr-2"></i> Download ID</button>
+                        </div>
+                    </div>
+
+                    <!-- User Snapshot -->
+                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="user-snapshot-grid">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Security Info -->
+                    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 mb-8">
+                        <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg flex-1 flex items-center">
+                            <i data-lucide="shield-alert" class="w-8 h-8 text-saffron mr-3"></i>
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-wide">AI Trust Score</p>
+                                <p class="text-lg font-bold text-gray-800" id="trust-score">0%</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg flex-[2] flex items-center overflow-hidden">
+                            <i data-lucide="hash" class="w-8 h-8 text-gray-400 mr-3 flex-shrink-0"></i>
+                            <div class="overflow-hidden">
+                                <p class="text-xs text-gray-500 uppercase tracking-wide">Tamper-Proof Digital ID (SHA-256)</p>
+                                <p class="text-xs font-mono text-gray-600 truncate" id="cert-id">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fraud Block (Conditional) -->
+                    <div id="fraud-block" class="hidden bg-red-50 border-l-4 border-red-500 p-4 mb-8 rounded-r-lg">
+                        <div class="flex items-start">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500 mr-2 mt-0.5 mt-0.5"></i>
+                            <div>
+                                <h3 class="text-sm font-bold text-red-800">Verification Flags Detected</h3>
+                                <ul class="list-disc ml-5 mt-1 text-sm text-red-700" id="fraud-list">
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Schemes Grid -->
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Approved Universal Schemes (<span id="match-count">0</span>)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="schemes-grid">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-6 text-center text-sm no-print mt-auto">
+        <p>&copy; 2026 Digital India Universal Welfare Oracle. Secure API Gateway.</p>
+    </footer>
+
+    <script>
+        // Init Lucide icons
+        lucide.createIcons();
+
+        let biometricScanned = false;
+
+        // Auto focus OTP inputs
+        const otpInputs = document.querySelectorAll('.otp-input');
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key >= 0 && e.key <= 9 && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                } else if (e.key === 'Backspace' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+        });
+
+        function toggleScan() {
+            biometricScanned = true;
+            document.getElementById('fingerprint-icon').classList.replace('text-navy', 'text-india-green');
+            document.getElementById('scanBtn').classList.add('border-india-green', 'bg-green-50');
+            document.getElementById('scan-text').innerText = 'Biometrics Verified';
+            document.getElementById('scan-text').classList.replace('text-gray-500', 'text-india-green');
+        }
+
+        function nextStep(step) {
+            // Reset borders first
+            document.querySelectorAll('input, select').forEach(el => el.classList.remove('border-red-500'));
+
+            // Validation before moving forward
+            if (step > 1) {
+                let nameEl = document.getElementById('fullname');
+                let aadhaarEl = document.getElementById('aadhaar');
+                let ageEl = document.getElementById('age');
+                let incomeEl = document.getElementById('income');
+                let categoryEl = document.getElementById('category');
+
+                if (!nameEl.value.trim()) {
+                    nameEl.classList.add('border-red-500');
+                    nameEl.focus();
+                    alert("Please enter your Full Name to proceed.");
+                    return;
+                }
+                
+                let aadhaar = aadhaarEl ? aadhaarEl.value.trim() : '';
+                if (!aadhaar) {
+                    if (aadhaarEl) { aadhaarEl.classList.add('border-red-500'); aadhaarEl.focus(); }
+                    alert("Aadhaar Number is mandatory for verification.");
+                    return;
+                }
+                let aadhaarRegex = /^\d{12}$/;
+                if (!aadhaarRegex.test(aadhaar)) {
+                    if (aadhaarEl) { aadhaarEl.classList.add('border-red-500'); aadhaarEl.focus(); }
+                    alert("Invalid Aadhaar! Please enter a 12-digit numeric Aadhaar number.");
+                    return;
+                }
+
+                let age = ageEl.value.trim();
+                if (!age || parseInt(age) === 0) {
+                    ageEl.classList.add('border-red-500');
+                    ageEl.focus();
+                    alert("Please provide your Age for scheme eligibility matching.");
+                    return;
+                }
+
+                if (!incomeEl.value.trim()) {
+                    incomeEl.classList.add('border-red-500');
+                    incomeEl.focus();
+                    alert("Annual Income is required to calculate your subsidy brackets.");
+                    return;
+                }
+
+                if (!categoryEl.value) {
+                    categoryEl.classList.add('border-red-500');
+                    categoryEl.focus();
+                    alert("Please select your Category (General/SC/ST/OBC/EWS).");
+                    return;
+                }
+            }
+
+            document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+
+            // Update indicators safely
+            for (let i = 1; i <= 3; i++) {
+                const ind = document.getElementById(`ind-${i}`);
+                const txt = document.getElementById(`text-${i}`);
+                const line = document.getElementById(`line-${i-1}`); // Line is before num
+                
+                if (ind && txt) {
+                    if (i < step) {
+                        ind.className = "w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-bold transition";
+                        ind.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                        txt.classList.replace('text-gray-500', 'text-navy');
+                        if (line) line.style.width = '100%';
+                    } else if (i === step) {
+                        ind.className = "w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-bold transition";
+                        ind.innerHTML = i;
+                        txt.classList.replace('text-gray-500', 'text-navy');
+                        if (line) line.style.width = '100%';
+                    } else {
+                        ind.className = "w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold transition";
+                        ind.innerHTML = i;
+                        txt.classList.replace('text-navy', 'text-gray-500');
+                        if (line) line.style.width = '0%';
+                    }
+                }
+            }
+        }
+
+        async function processData() {
+            // Collect Form Data
+            let name = document.getElementById('fullname').value || 'Citizen';
+            let aadhaar = document.getElementById('aadhaar').value || '000000000000';
+            let age = document.getElementById('age').value || 0;
+            let income = document.getElementById('income').value || 0;
+            let gender = document.getElementById('gender').value;
+            let location = document.getElementById('location').value;
+            let category = document.getElementById('category').value;
+
+            // Collect Roles & Needs
+            let roles = Array.from(document.querySelectorAll('.role-cb:checked')).map(cb => cb.value);
+            let needs = Array.from(document.querySelectorAll('.need-cb:checked')).map(cb => cb.value);
+
+            // Collect OTP
+            let otp = Array.from(otpInputs).map(i => i.value).join('');
+
+            let payload = {
+                name: name,
+                aadhaar: aadhaar,
+                age: age,
+                income: income,
+                gender: gender,
+                location: location,
+                category: category,
+                roles: roles,
+                needs: needs,
+                otp: otp,
+                biometric_scanned: biometricScanned
+            };
+
+            // Transition to loading step
+            nextStep(4);
+            document.getElementById('step-indicators').classList.add('hidden'); // hide upper ind
+
+            // Fetch to API
+            try {
+                // Fake a 2 second delay to simulate "AI processing" effect
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                const response = await fetch('http://127.0.0.1:5000/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                renderResults(result, payload);
+
+            } catch (error) {
+                alert("Error connecting to the backend. Ensure app.py is running on port 5000.\nError: " + error.message);
+                document.getElementById('step-indicators').classList.remove('hidden');
+                nextStep(3); // go back
+            }
+        }
+
+        function renderResults(data, profile) {
+            // Go to step 5
+            document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-5`).classList.add('active');
+
+            // Populate Snapshot
+            document.getElementById('user-snapshot-grid').innerHTML = `
+                <div><p class="text-xs text-gray-500 uppercase">Beneficiary</p><p class="font-semibold text-sm">${profile.name}</p></div>
+                <div><p class="text-xs text-gray-500 uppercase">Aadhaar Age</p><p class="font-semibold text-sm">${profile.age} Yrs</p></div>
+                <div><p class="text-xs text-gray-500 uppercase">Est. Income</p><p class="font-semibold text-sm">₹${profile.income}</p></div>
+                <div><p class="text-xs text-gray-500 uppercase">Category</p><p class="font-semibold text-sm">${profile.category}</p></div>
+            `;
+
+            document.getElementById('trust-score').innerText = data.trust_score + '%';
+            document.getElementById('cert-id').innerText = data.certificate_id;
+
+            // Handle Fraud
+            if (data.fraud_flags && data.fraud_flags.length > 0) {
+                let fBlock = document.getElementById('fraud-block');
+                fBlock.classList.remove('hidden');
+                let fList = document.getElementById('fraud-list');
+                fList.innerHTML = data.fraud_flags.map(f => `<li>${f}</li>`).join('');
+                
+                // Color Trust score red
+                document.getElementById('trust-score').classList.replace('text-gray-800', 'text-red-600');
+            }
+
+            // Render Schemes based on Eligibility
+            let eBadge = document.getElementById('eligibility-badge');
+            eBadge.classList.remove('hidden');
+            let grid = document.getElementById('schemes-grid');
+            
+            if (data.eligibility === 'Not Eligible') {
+                eBadge.className = "ml-3 px-3 py-1 text-sm font-bold rounded bg-red-600 text-white";
+                eBadge.innerText = "Not Eligible";
+                document.getElementById('match-count').innerText = "0 Subsidies";
+                
+                let cardsHtml = `
+                    <div class="col-span-full bg-red-50 border border-red-200 shadow-sm p-6 rounded-lg text-center mb-2">
+                        <i data-lucide="alert-circle" class="w-10 h-10 text-red-500 mx-auto mb-3"></i>
+                        <h4 class="font-bold text-red-800 text-lg mb-2">Financial Counseling</h4>
+                        <p class="text-sm text-red-700">${data.message || 'Income exceeds the maximum threshold for available social welfare programs.'}</p>
+                    </div>
+                `;
+                
+                if (data.matches && data.matches.length > 0) {
+                    cardsHtml += data.matches.map(m => `
+                        <div class="bg-gray-50 rounded-lg border border-gray-300 shadow-sm p-4 hover:shadow-md transition opacity-90">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-gray-700 bg-gray-200 px-2 py-1 rounded tracking-wide">NON-WELFARE</span>
+                            </div>
+                            <h4 class="font-bold text-gray-700 text-lg mb-1">${m.name}</h4>
+                            <p class="text-sm text-gray-500 mb-3">${m.benefit}</p>
+                            <div class="bg-white p-2 rounded text-xs text-gray-500 flex border border-gray-200">
+                                <i data-lucide="info" class="w-4 h-4 mr-1 flex-shrink-0"></i>
+                                <span><b>Reason:</b> ${m.reason}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                grid.innerHTML = cardsHtml;
+                
+            } else {
+                eBadge.className = "ml-3 px-3 py-1 text-sm font-bold rounded bg-india-green text-white";
+                eBadge.innerText = "Eligible";
+                document.getElementById('match-count').innerText = data.matches.length;
+                
+                if (data.matches.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full p-6 text-center text-gray-500 bg-gray-50 rounded-lg border border-gray-200">No schemes found matching the exact profile criteria.</div>`;
+                } else {
+                    grid.innerHTML = data.matches.map(m => `
+                        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 hover:shadow-md transition">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-white bg-navy px-2 py-1 rounded tracking-wide">${m.category}</span>
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-india-green"></i>
+                            </div>
+                            <h4 class="font-bold text-gray-800 text-lg mb-1">${m.name}</h4>
+                            <p class="text-sm text-gray-600 mb-3">${m.benefit}</p>
+                            <div class="bg-blue-50 p-2 rounded text-xs text-navy flex">
+                                <i data-lucide="info" class="w-4 h-4 mr-1 flex-shrink-0"></i>
+                                <span><b>XAI Reason:</b> ${m.reason}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+            
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
